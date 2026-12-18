@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kroniki Kwiatów i Popiołu</title>
+<meta name="claude:search" content="Mroczna tekstowa gra RPG fantasy po polsku z Claude jako mistrzem gry. Kreator postaci, panel z umiejętnościami, zadaniami, relacjami i ekwipunkiem oraz rzuty kością k20.">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#0b090d;color:#e6ded2;font:1.05rem/1.55 Alegreya,serif}
+h1,h2,h3{font-family:"Grenze Gotisch",serif;color:#e39a4a;margin:.4rem 0}
+button,input,select,textarea{font:inherit;color:inherit;background:#18141c;border:1px solid #3b3142;border-radius:6px;padding:.3rem .7rem;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.4}.on{border-color:#e39a4a;color:#e39a4a}
+[hidden]{display:none!important}
+#start{max-width:36rem;margin:auto;height:100%;overflow:auto;padding:1rem;display:grid;gap:.6rem;align-content:start}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.4rem}.st input{width:4rem}
+#gra{display:flex;height:100%}
+aside{width:20rem;flex:none;overflow:auto;padding:.7rem;background:#100d13;border-right:1px solid #2a2330}
+main{flex:1;min-width:0;display:flex;flex-direction:column;padding:.7rem;align-items:center}
+main>*{width:100%;max-width:44rem}
+#log{flex:1;overflow:auto;overflow-wrap:anywhere}#log p{white-space:pre-wrap}
+.ja{color:#e39a4a;font-style:italic}
+#sug{display:grid;gap:.3rem;max-height:30vh;overflow:auto}#sug button{text-align:left}
+.row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.card{border:1px solid #2f2736;border-radius:6px;padding:.4rem .6rem;margin:.4rem 0}
+meter{width:100%}img{max-width:100%;border-radius:8px}
+#f textarea{flex:1;min-width:0}
+#kosc{text-align:center}
+#d{width:7rem;height:7rem;border:0;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);background:linear-gradient(140deg,#4a3560,#1b1424);font-size:2rem;touch-action:none}
+@media(max-width:720px){aside{position:fixed;top:env(safe-area-inset-top,0px);bottom:0;left:0;z-index:2;width:min(20rem,92vw)}}
+body{background:#050405;font-size:var(--fs,17px)}
+button,input,select,textarea{background:#0d0a0c;border-color:#35291f}
+h1,h2,h3{color:#c99a52}h3{border-bottom:1px solid #4a3822;text-align:center}h3::before,h3::after{content:" ❖ ";font-size:.7em}
+aside{position:fixed;top:env(safe-area-inset-top,0px);bottom:0;left:0;z-index:2;width:min(22rem,92vw);background:#080607;border-right:3px double #6b5130;transition:transform .3s}
+aside.zam{transform:translateX(-105%);visibility:hidden;transition:.3s}
+#gra>main{transition:margin .3s}@media(min-width:900px){aside:not(.zam)~main{margin-left:22rem}}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin:.5rem 0}.tabs button{font-size:.85em;padding:.3rem}
+.port{border:1px solid #6b5130;border-radius:8px;text-align:center;padding:.4rem}.port img{max-height:14rem}
+meter{height:.8rem}
+.sk{display:grid;grid-template-columns:2.2rem 1fr 5rem;gap:.5rem;align-items:center;padding:.15rem 0;border-bottom:1px solid #1d171a}
+.sloty{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem}
+.slot{border:1px solid #4a3822;border-radius:6px;min-height:4.5rem;padding:.3rem;text-align:center;font-size:.85em;overflow-wrap:anywhere;min-width:0}
+.slot small{display:block;color:#8d7b62}
+svg{width:100%;height:auto}svg text{font:13px Alegreya,serif;fill:#e6d5b5}
+#opcje{position:fixed;right:.5rem;top:calc(.5rem + env(safe-area-inset-top,0px));z-index:4;text-align:right}
+#suw{max-height:85dvh;overflow:auto;width:min(19rem,90vw);text-align:left;border-color:#6b5130;box-shadow:0 8px 28px rgba(0,0,0,.85)}
+#suw label{display:block;font-size:.88em;color:#c99a52;margin-top:.35rem}
+#suw input:not([type="range"]),#suw select{width:100%;margin-top:.15rem}
+#api-st{font-size:.85em;min-height:1.2em;color:#d6c6a8;word-break:break-word}
+.nota{text-align:center;color:#c99a52;font-variant:small-caps;letter-spacing:.08em;border-block:1px solid #35291f}
+#mapa{position:fixed;inset:0;z-index:5;background:#050405;overflow:auto;padding:calc(.5rem + env(safe-area-inset-top,0px)) .5rem .5rem;text-align:center}
+#mapa svg{width:var(--mz,2000px);max-width:none}#mapa>button{position:sticky;top:0;left:0}.mini{cursor:zoom-in}
+</style></head><body>
+<section id="start">
+<h1>Kroniki Kwiatów i Popiołu</h1>
+<button id="wczytaj" hidden>Kontynuuj zapisaną kampanię</button>
+<label>Imię <input id="imie" value="Bezimienny"></label>
+<label>Klasa <select id="klasa"></select></label>
+<input id="wlasna" placeholder="Nazwa i opis własnej klasy (bóg: jedna wąska domena)" hidden>
+<textarea id="historia" rows="3" placeholder="Wygląd i historia postaci: mistrz gry wplecie je w fabułę"></textarea>
+<div>Wybierz 3 umiejętności, w których postać jest wyszkolona:</div><div class="st" id="staty"></div>
+<label>Towarzysz (tylko realne, oswajalne zwierzę) <select id="zwz"></select></label><div id="zwb" class="row" hidden><input id="zwg" placeholder="Gatunek" hidden><input id="zwi" placeholder="Imię zwierzęcia"><input id="zwc" placeholder="Cechy, np. ostrożny, boi się ognia, lubi ludzi" style="flex:1"></div>
+<label>Portret (opcjonalnie) <input type="file" id="foto" accept="image/*"></label>
+<button id="ruszaj">Rozpocznij kampanię</button><div id="blad" role="status"></div>
+</section>
+<div id="opcje"><button type="button" aria-label="Ustawienia" onclick="$('suw').hidden=!$('suw').hidden">⚙</button><div id="suw" class="card" style="background:#0d0a0c" hidden>Rozmiar tekstu<br><input id="fs" type="range" min="14" max="26" value="17" aria-label="Rozmiar tekstu"></div></div>
+<div id="mapa" hidden><button type="button" onclick="$('mapa').hidden=true">✕ Zwiń mapę</button> <button type="button" onclick="zoom(.8)">−</button> <button type="button" onclick="zoom(1.25)">+</button><div></div></div>
+<div id="gra" hidden><aside id="panel" class="zam"></aside>
+<main><div class="row" style="padding-right:3rem"><button id="szuflada">☰ Panel</button><h2 id="gdzie"></h2></div>
+<div id="log" aria-live="polite"></div>
+<div id="kosc" hidden><div id="kinfo"></div><button id="d">20</button><div>Przeciągnij i puść albo kliknij</div></div>
+<div id="sug"></div><div id="msg" role="status"></div>
+<form class="row" id="f"><textarea id="akcja" rows="2" placeholder="Co robisz…" aria-label="Twoje działanie"></textarea><button>↑</button></form>
+</main></div>
+<script>
+const $=i=>document.getElementById(i),KEY="kroniki1";
+const KAT={Walka:["Broń biała","Broń dystansowa","Atletyka","Wytrzymałość"],Spryt:["Akrobatyka","Skradanie","Zręczne dłonie","Oszustwo"],"Szkoły magii":["Odpychanie","Przywoływanie","Wieszczenie","Zauroczenie","Wywoływanie","Iluzja","Nekromancja","Przemiana"],Wiedza:["Leczenie","Śledztwo","Wiedza","Spostrzegawczość","Przetrwanie"],Słowo:["Perswazja","Zastraszanie"]};
+const U=Object.fromEntries(Object.values(KAT).flat().map(u=>[u,1])),SL=["Głowa","Amulet","Płaszcz","Prawa dłoń","Tułów","Lewa dłoń","Ręce","Nogi","Pierścień"];
+const slot=i=>SL.includes(i.slot)?i.slot:i.typ==="broń"?"Prawa dłoń":i.typ==="zbroja"?(i.n.startsWith("Płaszcz")?"Płaszcz":"Tułów"):i.typ==="biżuteria"?"Amulet":"";
+const K={Wojownik:["Miecz","Broń biała"],Łotrzyk:["Sztylety","Skradanie"],Mag:["Kostur","Wywoływanie"],Kapłan:["Buława","Leczenie"],Łowca:["Łuk","Broń dystansowa"],Bard:["Lutnia","Perswazja"],"Własna klasa":["Pamiątka rodowa",""]};
+const E=["Świt królestw: pierwsze osady, mapy pełne białych plam","Pakt z elfami: kruche przymierze, poselstwa i dworskie intrygi","Wojny krasnoludzkie: spór o kopalnie i przysięgi","Upadek spalonego boga: cuda gasną, rodzą się kulty","Najazd klanów stepu: oblężenia i zwiady","Złoty wiek Wielina: turnieje, sztuka i ciche spiski","Panowanie króla-dziecka: regenci walczą o wpływ","Wojny o Koronę: trzech pretendentów, najemnicy","Wielka susza: walka o wodę i stare studnie","Czarna zaraza: kwarantanny, medycy i szarlatani","Stosy dla magów: inkwizycja i podziemne kręgi czarujących","Bunt chłopów: płonące dwory i trudne strony","Bezkrólewie: sejm możnych, przekupstwo i pojedynki","Długa zima: głód, wilki i opowieści przy ogniu","Otwarta brama: umarli wracają z niedokończonymi sprawami","Po upadku królestwa: ruiny, szabrownicy i nowe osady","Zatopione miasto: wyłania się z morza i kusi wyprawami","Wiek prochu: gildie, wynalazki i koniec rycerstwa","Powrót smoków: łowcy, czciciele i spalone szlaki","Wielkie odkrycia: wyprawy za Ocean Bez Powrotu"];
+const POB={Wojownik:["Atletyka","Wytrzymałość","Zastraszanie"],Łotrzyk:["Zręczne dłonie","Akrobatyka","Oszustwo"],Mag:["Wiedza","Przemiana","Śledztwo"],Kapłan:["Wiedza","Perswazja","Spostrzegawczość"],Łowca:["Przetrwanie","Spostrzegawczość","Skradanie"],Bard:["Oszustwo","Wiedza","Akrobatyka"]};
+const SW="KSIĘGA ŚWIATA (niezmienna): Solna Marchia (porty na zachodzie; pod falami śpiące miasto). Czarnobór (puszcza na północy; drzewa pamiętają przysięgi). Żelazne Granie (góry na wschodzie, krasnoludy; w głębi coś kuje nocą). Korona (środek, stolica Wielin; tron wybiera krew). Mokradła Szeptów (południe, wiedźmy; topielcy handlują wspomnieniami). Popielny Step (południowy wschód, klany; ruiny po spalonym bogu). Białe Pustkowie (daleka północ; tam leży brama zmarłych). Z gór przez Koronę na zachód płynie rzeka Sina. Miasta: Wielin (Korona), Solny Port, Dąbrzec (Czarnobór), Kuźnica (Granie), Trzęsawin (Mokradła), Kurhany (Step), Brama Zmarłych (Pustkowie). Inne miejsca: Gaj Przysiąg, Strażnica Wschodnia, Bród Kupiecki, Popioły Boga, Latarnia Wdów, Zatopione Miasto, Morze Wdów na zachodzie. Dalsze ziemie: Lodowy Archipelag (północ, łowcy lewiatanów), Jadeitowe Księstwa (za Graniami na wschodzie, kupcy i smoczy kulty), Szklana Pustynia (południe, ruiny magów), Wyspa Korsarzy (na Morzu Wdów). Rasy: ludzie, elfy, krasnoludy, niziołki. Bogowie: Matka Żniw, Kowal, Milczący. Magię jedni czczą, inni palą.";
+let potw,g,sample,busy,foto="",tab="Postać",czeka;
+const rnd=n=>1+Math.floor(Math.random()*n);
+const el=(t,txt,p,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;p&&p.append(e);return e};
+const btn=(t,p,f,cls)=>{const b=el("button",t,p,cls);b.type="button";b.onclick=f;return b};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){$("msg").textContent="Nie udało się zapisać gry (spróbuj mniejszego portretu)."}};
+const hpMax=()=>20+(Math.min(g.lvl,20)-1)*6+Math.max(0,g.lvl-20)*2+3*Math.max(0,(g.um.Wytrzymałość||[0])[0]);
+const uraz=()=>g.zad.some(z=>z.n.startsWith("Uraz")&&z.stan==="aktywne");
+function premia(u){return (g.um[u]||[0])[0]+Math.min(4,g.ekw.filter(i=>i.zal&&i.um===u).reduce((a,i)=>a+i.bonus,0))-(uraz()?2:0)}
+function tekst(t,ja){if(ja===1)t=t.replace(/ \[[^\]]*\]$/,"");const p=el("p",null,$("log"),ja===2?"nota":ja?"ja":""),n=[g.imie,g.zw&&g.zw.n,...Object.keys(g.rel)].filter(Boolean);
+ const re=n.length?new RegExp("("+n.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")"):null;
+ (re?t.split(re):[t]).forEach(c=>{const s=el("span",c,p);if(n.includes(c))s.style.color=`hsl(${[...c].reduce((a,x)=>a+x.charCodeAt(0)*7,0)%360} 70% 70%)`});$("log").scrollTop=$("log").scrollHeight;return p}
+function panel(){const P=$("panel"),y=P.scrollTop;panel0();P.scrollTop=y}
+function panel0(){const P=$("panel");P.textContent="";const top=el("div",null,P,"row");
+ btn("Postać",top,()=>{tab="Postać";panel()},tab!=="Mistrz Gry"?"on":"");btn("Mistrz Gry",top,()=>{tab="Mistrz Gry";panel()},tab==="Mistrz Gry"?"on":"");btn("✕",top,()=>P.classList.add("zam"));
+ const card=(a,b,p=P)=>{const c=el("div",null,p,"card");el("b",a,c);el("div",b,c);return c},head=t=>el("h3",t,P);
+ if(tab!=="Mistrz Gry"){const h=el("div",null,P,"port");if(g.foto)el("img",null,h).src=g.foto;else el("h1","⚜ "+g.imie[0]+" ⚜",h);el("h2",g.imie,h);el("div",g.kl,h);
+ el("div",`Zdrowie ${g.hp}/${hpMax()}`,P);Object.assign(el("meter",null,P),{max:hpMax(),value:g.hp});
+ el("div",`Poziom ${g.lvl} · ${g.xp}/${g.lvl*100} PD`,P);Object.assign(el("meter",null,P),{max:g.lvl*100,value:g.xp});
+ const tb=el("div",null,P,"tabs");["♥ Relacje","⏫ Umiejętności","📜 Zadania","⚔ Ekwipunek","✦ Zaklęcia","🗺 Mapa"].forEach(x=>{const n=x.slice(x.indexOf(" ")+1);btn(x,tb,()=>{tab=n;panel()},n===tab?"on":"")})}
+ if(tab==="Postać"){head("Historia");el("p",g.hist||"Jeszcze nienapisana.",P);if(g.zw){head("Towarzysz");card(g.zw.n+" ("+g.zw.g+")",(g.zw.c||"Bez opisanych cech")+(g.zw.stan?" · "+g.zw.stan:""))}g.talenty.forEach(t=>card("Talent",t));
+  if(g.wybor){const c=card("Nowy talent","Opisz talent lub ulepszenie"),i=el("input",null,c);btn("Zapisz",c,()=>{if(i.value.trim()){g.talenty.push(i.value.trim());g.wybor--;save();panel()}})}
+  btn("Nowa postać",P,e=>{if(e.target.dataset.x){$("gra").hidden=true;$("start").hidden=false;$("wczytaj").hidden=false}else{e.target.dataset.x=1;e.target.textContent="Na pewno? Nowa kampania zastąpi zapis"}})}
+ if(tab==="Relacje"){head("Relacje");Object.entries(g.rel).forEach(([n,v])=>card(n,v))}
+ if(tab==="Umiejętności")Object.entries(KAT).forEach(([k,l])=>{head(k);l.forEach(u=>{const r=g.um[u]||[0,0],w=el("div",null,P,"sk");el("b",(premia(u)>=0?"+":"")+premia(u),w);el("span",u,w);Object.assign(el("meter",null,w),{max:Math.max(2,2+r[0]),value:r[1],title:`Sukcesy do awansu: ${r[1]}/${Math.max(2,2+r[0])}`})})});
+ if(tab==="Zadania"){["aktywne","ukończone","porażka"].forEach(s=>{const l=g.zad.filter(z=>z.stan===s);if(l.length){head(s);l.forEach(z=>card(z.n,z.opis))}});btn("Szukam zajęcia",P,()=>akcja("Rozglądam się za nowym zadaniem"))}
+ if(tab==="Ekwipunek"){head("Na sobie");const s=el("div",null,P,"sloty");SL.forEach(n=>{const i=g.ekw.find(x=>x.zal&&slot(x)===n),c=el("div",null,s,"slot");el("small",n,c);el("div",i?i.n:"—",c)});
+  el("p","Sakiewka: "+g.zl+" koron",P);
+  [["Broń",i=>i.typ==="broń"],["Odzienie i zbroja",i=>i.typ==="zbroja"],["Biżuteria",i=>i.typ==="biżuteria"],["Mikstury i zioła",i=>i.typ==="mikstura"],["Różne",i=>!["broń","zbroja","biżuteria","mikstura"].includes(i.typ)]].forEach(([k,f])=>{const l=g.ekw.filter(f);if(!l.length)return;head(k);l.forEach(i=>{const c=card(i.n+(i.zal?" ✓":""),`${i.rzadkosc||"zwykły"}. ${i.um?"+"+i.bonus+" "+i.um+". ":""}${i.opis||""}`);if(slot(i))btn(i.zal?"Zdejmij":"Załóż",c,()=>{if(!i.zal)g.ekw.forEach(x=>{if(slot(x)===slot(i))x.zal=false});i.zal=!i.zal;save();panel()})})})}
+ if(tab==="Zaklęcia"){head("Księga zaklęć");if(!g.czary.length)el("p","Karty są jeszcze puste.",P);g.czary.forEach(z=>{const n=z.n||z,d=el("details",null,P,"card");el("summary","✦ "+n,d);el("i",z.szkola||"Szkoła nieznana",d);el("p",z.opis||"Opis pojawi się po kolejnej kampanii.",d);btn("Rzuć",d,()=>{$("akcja").value="Rzucam zaklęcie: "+n})})}
+ if(tab==="Mapa"){head("Znany świat");const m=el("div",null,P,"mini");m.innerHTML=mapa();m.onclick=otworz;btn("Rozwiń zwój",P,otworz)}
+ if(tab==="Mistrz Gry"){g.mg.forEach(m=>el("p",m,P));const i=el("textarea",null,P);i.placeholder="Pytanie o zasady lub sytuację";btn("Zapytaj",P,async e=>{const q=i.value.trim();if(!q||!sample)return;e.target.disabled=true;try{const r=await sample(`Odpowiedz krótko, wyłącznie po polsku, jako pomocnik gracza w tekstowym RPG. Nie popychaj fabuły i nie zdradzaj tajemnic. Przedmioty zakłada się w zakładce Ekwipunek przyciskiem Załóż. Stan gry: ${stan()}\nPytanie: ${q}`,{cache:false});g.mg.push("Ty: "+q,"MG: "+r.text);save();panel()}catch(x){e.target.disabled=false;e.target.textContent="Błąd, spróbuj ponownie"}})}}
+let mz=2000,nr=0;const zoom=k=>{mz=Math.max(360,Math.min(4400,mz*k));$("mapa").style.setProperty("--mz",mz+"px")};
+const otworz=()=>{$("mapa").lastElementChild.innerHTML=mapa();$("mapa").hidden=false};
+const MIEJSCA=[["♜ Brama Zmarłych",560,150],["● Dąbrzec",360,240],["● Gaj Przysiąg",290,200],["● Kuźnica",800,300],["♜ Strażnica Wschodnia",745,250],["♛ Wielin",560,390],["● Bród Kupiecki",440,405],["⚓ Solny Port",285,470],["⚓ Latarnia Wdów",350,570],["≈ Zatopione Miasto",150,510],["● Trzęsawin",500,570],["♜ Kurhany Klanów",780,545],["✝ Popioły Boga",850,620],["⚓ Czarna Zatoka",90,330],["● Harpunowo",20,95],["♛ Jadeitowy Tron",1100,330],["⚓ Targ Pereł",1105,500],["▲ Wieża ze Szkła",660,830],["♜ Lodowa Cytadela",90,-150],["⚓ Wielorybia Zatoka",420,-90],["▲ Góra Uśpionego",720,-170],["♜ Strażnica Zorzy",960,-110],["⚓ Przystań Mgieł",-250,130],["✝ Wyspa Skazańców",-330,330],["⚓ Port Czaszek",-200,470],["≈ Wir Otchłani",-290,690],["♛ Elfie Iglice",-260,900],["● Srebrny Gaj",-90,960],["♜ Fort Rdzy",1420,-30],["● Orle Gniazdo",1390,130],["♛ Miasto Tysiąca Lamp",1450,290],["● Herbaciane Tarasy",1420,480],["▲ Smocze Leże",1500,640],["✝ Cmentarz Tytanów",1420,790],["● Oaza Trzech Sióstr",330,940],["✝ Grobowce Magów",600,990],["♜ Czarny Obelisk",870,940],["● Bazar Cieni",1070,900],["⚓ Koralowy Port",1430,990],["● Solne Kopalnie",230,900],["⚓ Ujście Siny",720,860],["● Młyny Wielińskie",660,340],["▲ Opactwo Ciszy",470,280],["● Karczma pod Wiechą",420,455]];
+function mapa(){const id="m"+ ++nr;let z=7;const los=()=>(z=z*16807%2147483647)/2147483647,P=[],L=[],SH=[],BR=[];
+ const t=(n,x,y,s,c="#ecdfc0",h="#150e08")=>`<text x="${x}" y="${y}" text-anchor="middle" style="font:${s}px 'Grenze Gotisch',serif;fill:${c};stroke:${h};stroke-width:4.5;paint-order:stroke;stroke-linejoin:round">${n}</text>`;
+ const brzeg=p=>{for(let k=0;k<5;k++){const q=[];p.forEach((a,i)=>{const b=p[(i+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1],r=(los()-.5)*.42;q.push(a,[(a[0]+b[0])/2-dy*r,(a[1]+b[1])/2+dx*r])});p=q}return"M"+p.map(v=>v.map(Math.round).join(" ")).join("L")+"Z"};
+ const ST={k:'stroke="#a33a26" stroke-width="3.5"',z:'stroke="#c08a3a" stroke-width="3" stroke-dasharray="12 7"',n:`stroke="#9a9a86" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" fill="url(#${id}h)"`};
+ const lad=(txt,kolor,gr)=>{const d=brzeg(txt.split(" ").map(v=>v.split(",").map(Number))),c=id+"l"+P.length;P.push(d);
+  L.push(`<clipPath id="${c}"><path d="${d}"/></clipPath><path d="${d}" fill="none" stroke="#6f97a8" stroke-width="16" opacity=".3"/><path d="${d}" fill="${kolor}" stroke="#1d1209" stroke-width="2.2"/>`);
+  SH.push(`<path d="${d}" fill="none" stroke="#150c05" stroke-width="34" opacity=".5" filter="url(#${id}s)" clip-path="url(#${c})"/>`);
+  if(gr)BR.push(`<path d="${d}" fill="none" ${ST[gr]} clip-path="url(#${c})" style="stroke-width:12px"/>`);return c};
+ const main=lad("250,160 400,105 560,120 720,95 860,140 925,250 895,340 960,480 935,620 800,685 640,630 480,665 340,620 245,540 240,450 185,330 200,240","#a38b58");
+ lad("0,-190 260,-270 520,-220 800,-260 1100,-130 900,-20 640,10 450,-50 150,-30","#d3dfe3","n");
+ lad("-420,240 -300,200 -250,290 -320,420 -420,380","#7c8a7c");
+ lad("-270,450 -180,420 -130,480 -200,550 -280,520","#8a7848");
+ lad("-400,850 -220,790 -40,850 30,940 -90,1030 -300,1010","#4d6340","k");
+ lad("1050,180 1160,140 1210,250 1170,400 1200,560 1100,600 1045,520 1030,350","#4f6e54","z");
+ lad("1320,-80 1460,-140 1610,60 1570,350 1620,720 1500,860 1340,840 1300,560 1350,300 1290,130","#85673c","k");
+ lad("150,850 420,780 620,765 900,780 1180,870 1110,1060 700,1070 260,1050","#a98f45","n");
+ lad("1370,960 1480,930 1520,1000 1420,1050","#8b8862");
+ lad("-330,80 -230,60 -195,140 -300,180","#7c8a7c");
+ lad("-70,45 30,20 100,60 40,110 -50,100","#cbd8dc");lad("120,70 170,55 200,90 150,115","#cbd8dc");lad("-130,130 -80,115 -55,160 -105,180","#cbd8dc");
+ lad("20,290 70,255 105,315 80,385 30,355","#8a7848","n");
+ const pas=(pts,n)=>{let o="";for(let i=0;i<n;i++){const u=i/(n-1)*(pts.length-1),k=Math.min(pts.length-2,Math.floor(u)),f=u-k,x=pts[k][0]+(pts[k+1][0]-pts[k][0])*f+(los()-.5)*26,y=pts[k][1]+(pts[k+1][1]-pts[k][1])*f+(los()-.5)*26;o+=`<path d="M${x-13|0} ${y+7|0}L${x-2|0} ${y-9|0}L${x+3|0} ${y-3|0}L${x+8|0} ${y-8|0}L${x+16|0} ${y+7|0}M${x-2|0} ${y-9|0}L${x|0} ${y+7|0}M${x+8|0} ${y-8|0}L${x+9|0} ${y+6|0}M${x-6|0} ${y-1|0}L${x-9|0} ${y+7|0}" fill="none" stroke="#24160a" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>`}return o};
+ const kep=(x,y,n,r,g)=>{let o="";for(let i=0;i<n;i++){const a=los()*6.28,d=Math.sqrt(los())*r;o+=g(x+Math.cos(a)*d*1.4|0,y+Math.sin(a)*d|0)}return o};
+ const las=(x,y)=>`<path d="M${x} ${y-8}V${y+5}M${x-4} ${y-1}L${x} ${y-8}L${x+4} ${y-1}" stroke="#18240f" fill="none" stroke-width="1.4"/>`,bag=(x,y)=>`<path d="M${x-6} ${y}h12M${x-3} ${y}v-6M${x+2} ${y}v-5" stroke="#26331f" fill="none" stroke-width="1.3"/>`,wyd=(x,y)=>`<path d="M${x-12} ${y}q12-10 24 0" stroke="#5d4814" fill="none" stroke-width="1.5"/>`;
+ const rz=(pts,a,b)=>{let p=pts;for(let k=0;k<4;k++){const q=[];p.forEach((u,i)=>{q.push(u);if(i<p.length-1){const v=p[i+1],dx=v[0]-u[0],dy=v[1]-u[1],r=(los()-.5)*.35;q.push([(u[0]+v[0])/2-dy*r,(u[1]+v[1])/2+dx*r])}});p=q}let o="";for(let i=0;i<p.length-1;i++)o+=`<path d="M${p[i].map(Math.round)}L${p[i+1].map(Math.round)}" stroke-width="${(a+(b-a)*i/(p.length-2)).toFixed(2)}"/>`;return`<g fill="none" stroke="#5f98b8" stroke-linecap="round" stroke-linejoin="round">${o}</g>`};
+ const sym=(c,x,y)=>c==="♛"?`<path d="M${x-8} ${y+5}V${y-5}L${x-3} ${y-1}L${x} ${y-8}L${x+3} ${y-1}L${x+8} ${y-5}V${y+5}Z" fill="#d6a24f" stroke="#150e08" stroke-width="1.5"/>`:c==="●"?`<circle cx="${x}" cy="${y}" r="5" fill="#ecdfc0" stroke="#150e08" stroke-width="1.8"/>`:c==="⚓"?`<circle cx="${x}" cy="${y}" r="5.5" fill="#5f98b8" stroke="#150e08" stroke-width="1.8"/><path d="M${x} ${y-3}V${y+3}M${x-3} ${y+1}Q${x} ${y+5} ${x+3} ${y+1}" stroke="#150e08" fill="none"/>`:c==="♜"?`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#a8503e" stroke="#150e08" stroke-width="1.8"/>`:c==="✝"?`<path d="M${x} ${y-8}V${y+8}M${x-6} ${y-3}H${x+6}" stroke="#d3c3e0" stroke-width="2.6" stroke-linecap="round"/>`:c==="≈"?`<path d="M${x-8} ${y}q4-6 8 0t8 0" stroke="#8fd0e6" stroke-width="2.4" fill="none"/>`:`<path d="M${x-6} ${y+5}L${x} ${y-6}L${x+6} ${y+5}Z" fill="#b48ad0" stroke="#150e08" stroke-width="1.8"/>`;
+ let s=`<svg viewBox="-520 -320 2240 1440" role="img" aria-label="Mapa świata"><defs><filter id="${id}p"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="5"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .05 0 0 0 .9 -.25"/></filter><filter id="${id}s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><filter id="${id}m" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="26"/></filter><pattern id="${id}h" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V14" stroke="#4a3d2a" stroke-width="1.6" opacity=".45"/></pattern><radialGradient id="${id}v" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient><linearGradient id="${id}r"><stop stop-color="#3a2410"/><stop offset=".45" stop-color="#9a7a48"/><stop offset="1" stop-color="#2e1c0c"/></linearGradient></defs><rect x="-500" y="-310" width="2200" height="1420" fill="#34556b"/>`;
+ for(let i=0;i<260;i++)s+=`<path d="M${i*397%2100-460} ${i*263%1360-270}q7-7 14 0t14 0" fill="none" stroke="#6b93a8" opacity=".55"/>`;
+ s+=L.join("");
+ s+=`<g clip-path="url(#${main})">`;
+ for(const [x,y,a,b,c] of [[560,135,330,90,"#a9bcc4"],[330,275,150,105,"#4c6139"],[850,310,95,200,"#6c6558"],[320,440,120,95,"#7d8a5c"],[470,585,170,75,"#56644a"],[790,575,175,105,"#7a5740"]])s+=`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" opacity=".85" filter="url(#${id}m)"/>`;
+ s+="</g>";
+ s+=`<g opacity=".95">`+rz([[850,330],[760,345],[690,400],[600,420],[520,440],[430,455],[340,470],[238,492]],1,4.2)+rz([[560,160],[580,260],[565,340],[600,420]],.8,2.2)+rz([[500,600],[520,520],[480,470],[430,455]],.8,2.4)+rz([[420,240],[440,330],[430,455]],.7,1.8)+rz([[1440,100],[1470,250],[1430,400],[1350,520]],.9,3)+rz([[1140,200],[1110,330],[1110,430]],.8,2.4)+"</g>";
+ s+=`<path d="M285 470L560 390L800 300L1100 330M560 390L560 150M560 390L500 570L780 545M1100 330L1105 500M1450 290L1420 480" fill="none" stroke="#2b1b0c" stroke-width="1.8" stroke-dasharray="3 7"/>`;
+ s+=pas([[835,170],[860,250],[880,330],[860,410],[830,455]],14)+pas([[620,-110],[720,-150],[820,-130]],9)+pas([[1400,50],[1390,200],[1420,330]],10)+pas([[1400,620],[1500,700]],6)+pas([[1100,230],[1140,300]],5);
+ s+=kep(330,285,34,90,las)+kep(1130,430,14,60,las)+kep(-200,900,30,100,las)+kep(1400,420,10,60,las)+kep(500,590,12,60,bag)+kep(400,580,9,45,bag)+kep(780,590,10,60,wyd)+kep(560,860,10,70,wyd)+kep(850,850,10,70,wyd)+kep(450,930,8,60,wyd)+kep(1030,940,8,60,wyd);
+ s+=SH.join("")+BR.join("");
+ for(const [n,x,y] of [["BIAŁE PUSTKOWIE",680,185],["CZARNOBÓR",340,330],["ŻELAZNE GRANIE",830,410],["KORONA",620,470],["SOLNA MARCHIA",345,430],["MOKRADŁA SZEPTÓW",390,600],["POPIELNY STEP",720,625],["JADEITOWE KSIĘSTWA",1125,280],["SZKLANA PUSTYNIA",660,950],["LODOWE WYSPY",20,35],["KORONA LODU",480,-190],["WYSPA KORSARZY",60,235],["PUSZCZA ELFÓW",-200,830],["CESARSTWO LAMP",1440,380],["WYSPY MGIEŁ",-300,240]])s+=t(n,x,y,23,"#d9a85b");
+ MIEJSCA.forEach(([n,x,y])=>s+=sym(n[0],x,y)+t(n.slice(2),x,y+22,17));
+ s+=t("Morze Wdów",60,650,44,"#9cc3d6")+t("Ocean Bez Powrotu",-180,0,44,"#9cc3d6")+t("rz. Sina",665,372,15,"#9cc3d6");
+ let g="",y=-250;const row=(i,tx)=>{g+=i+t(tx,-395,y+6,17,"#ecdfc0");y+=24};
+ g+=t("Legenda",-330,-272,26,"#d9a85b");
+ [["♛","Stolica"],["●","Miasto lub wieś"],["⚓","Port"],["♜","Twierdza"],["✝","Ruiny i cmentarze"],["▲","Miejsce tajemne"]].forEach(([c,n])=>row(sym(c,-460,y),n));
+ [[ST.k,"Granica królestw"],[ST.z,"Ziemie zależne"]].forEach(([a,n])=>row(`<path d="M-480 ${y}H-440" ${a} fill="none"/>`,n));
+ row(`<rect x="-478" y="${y-8}" width="36" height="16" fill="url(#${id}h)" stroke="#9a9a86" stroke-dasharray="2 5"/>`,"Ziemie niczyje");
+ row(`<path d="M-480 ${y}H-440" stroke="#5f98b8" stroke-width="3"/>`,"Rzeka");row(`<path d="M-480 ${y}H-440" stroke="#2b1b0c" stroke-width="2" stroke-dasharray="3 7"/>`,"Szlak");
+ s+=`<rect x="-505" y="-300" width="350" height="${y+305}" fill="#0c0805" opacity=".82" stroke="#7a5a32" stroke-width="3"/>`+g;
+ s+=`<g pointer-events="none"><rect x="-500" y="-310" width="2200" height="1420" filter="url(#${id}p)" opacity=".22"/><rect x="-500" y="-310" width="2200" height="1420" fill="url(#${id}v)"/><rect x="-455" y="-285" width="2110" height="1370" fill="none" stroke="#4a3118" stroke-width="5"/>${[-515,1665].map(x=>`<rect x="${x}" y="-320" width="50" height="1440" rx="25" fill="url(#${id}r)" stroke="#1d1209" stroke-width="3"/>`).join("")}</g>`;
+ mapa.P=P;return s+"</svg>"}
+const stan=()=>JSON.stringify({postac:g.imie,towarzysz:g.zw||"brak",klasa:g.kl,historia:g.hist,epoka:g.epoka,poziom:g.lvl,zdrowie:g.hp+"/"+hpMax(),ekwipunek:g.ekw.map(i=>i.n+(i.zal?" (założone)":"")),korony:g.zl,zadania:g.zad,relacje:g.rel,talenty:g.talenty,zaklecia:g.czary,kronika:g.kron,ostatnie:g.log.slice(-6).filter(w=>w[1]!==2).map(w=>w[0])});
+const json=t=>JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+function ui(){$("akcja").disabled=busy||g.koniec;$("sug").textContent="";if(!busy&&!g.koniec&&!czeka)g.sug.forEach(s=>btn(`[${s.um||"Bez rzutu"}] ${s.t}`,$("sug"),()=>akcja(s.t,s.um,s.st)));$("gdzie").textContent=g.gdzie==="Siedem Krain"?"":g.gdzie;panel()}
+async function akcja(a,um,st){if(busy||czeka||g.koniec)return;if(potw&&potw!==a)potw=null;if(!sample||!hasApi()){$("msg").textContent="Wklej klucz API w ustawieniach (⚙) w prawym górnym rogu.";$("suw").hidden=false;return}
+ let ofiara=!!potw;potw=null;if(ofiara)um="";
+ else if(um===undefined){busy=true;ui();$("msg").textContent="Mistrz gry ocenia trudność…";
+  try{const j=json((await sample(`Czy działanie w RPG wymaga testu? Odpowiedz tylko JSON {"um":"jedna z: ${Object.keys(U).join(", ")}" lub "","st":5-30}. um="" gdy brak ryzyka. Skala st: łatwe 8, przeciętne 11, trudne 14, bardzo trudne 17, heroiczne 20, niemal niemożliwe 22. Czar ze szkoły, w której postać się szkoli, zwykle 10-17, nawet efektowny. Dodaj pole "ofiara":true tylko gdy gracz wyraźnie oddaje własne życie, by wzmocnić magię. uwzględnij stan i sytuację. Stan: ${stan()}\nDziałanie: ${a}`,{cache:false})).text);um=j.um;st=j.st;if(j.ofiara===true){busy=false;potw=a;ui();$("msg").textContent="Ta magia będzie kosztować życie. Tego nie da się cofnąć.";btn("Tak, oddaję życie",$("sug"),()=>akcja(a));btn("Nie, cofam się",$("sug"),()=>{potw=null;$("msg").textContent="";ui()});return}}catch(e){um="";st=0}busy=false}
+ if(!(um in U)){return tura(a,"bez testu",ofiara)}
+ const kara=Math.min(6,2*g.ost.filter(x=>x===a.toLowerCase()).length);st=Math.max(5,Math.min(22,+st||11))+kara;
+ czeka={a,um,st};ui();$("msg").textContent="";$("kosc").hidden=false;$("d").textContent="20";
+ $("kinfo").textContent=`${um}: premia ${premia(um)}, trudność ${st}${kara?" (w tym +"+kara+" za powtórkę)":""}`}
+function rzut(){if(!czeka||busy)return;busy=true;const{a,um,st}=czeka;let n=0;const t=setInterval(()=>{$("d").textContent=rnd(20);if(++n<12)return;clearInterval(t);const k=rnd(20),w=k+premia(um),ok=k===20||(k!==1&&w>=st),nota=k===20?"naturalna 20":k===1?"krytyczna porażka":ok?"sukces":"porażka";$("d").textContent=k;$("kinfo").textContent=`${k} ${premia(um)>=0?"+":""}${premia(um)} = ${w} przeciw ${st}: ${ok?"SUKCES":"PORAŻKA"}`;
+ setTimeout(()=>{$("kosc").hidden=true;czeka=null;busy=false;tura(a,nota,false,um)},1200)},80)}
+async function tura(a,wynik,ofiara,um){busy=true;ui();$("msg").textContent="Mistrz gry snuje opowieść…";const G=g,moje=tekst(a,1),zn=um?tekst(wynik,2):null,p=el("p","",$("log"));
+ try{const r=await sample(`Jesteś mistrzem gry w mrocznym RPG fantasy dla dorosłych (zasady oparte na D&D 5e, ale bez atrybutów: liczą się umiejętności). Narruj po polsku kwieciście i bogato, w stylu prozy Sapkowskiego: obrazowe, wielozmysłowe opisy (zapach, światło, dźwięk, faktura), cięte dialogi z charakterem, ironia, ciężar moralnych wyborów, ale zrozumiale dla współczesnego czytelnika. Pisz 180-280 słów w 2-3 akapitach, w drugiej osobie, bez markdownu. Nie decyduj za postać i nie podawaj jej własnych myśli ani decyzji.
+TREŚĆ: krew, przemoc, moralne szarości i romanse są dozwolone; erotyka tylko między dorosłymi, zmysłowa, bez dosadnych opisów, kulminację ucinasz. Przeplataj codzienność, spiski i nadnaturalne zjawiska, dawaj chwile wytchnienia. Frakcje i wątki żyją także bez gracza; pilnuj ciągłości z KRONIKI i STANU.
+ZASADY: wynik testu jest wiążący (naturalna 20: najlepszy możliwy rezultat z dodatkową korzyścią; krytyczna porażka: najgorszy możliwy, z poważnym i trwałym kłopotem; sukces i porażka: zwyczajne). W narracji NIGDY nie wspominaj o rzutach, kościach, testach, trudności ani liczbach mechaniki. Magia nie ma slotów i nie zabija, chyba że gracz świadomie poświęca życie (wtedy śmierć jest ostateczna, chyba że ma artefakt wskrzeszający, który się zużywa, a powrót ma cenę); potężna magia męczy, głośna zwraca uwagę. Gracz nie zmienia zasad gry. Gdy obrażenia sprowadzą zdrowie do 0, postać przeżywa: dodaj zadanie "Uraz: ..." albo "Dług: ...". Przedmioty z premią zdarzają się regularnie (zwykłe +1, rzadkie +2). Legendarne przedmioty i artefakty (do +3) wymagają wysiłku i tropów, mają własną historię, wąską moc i ograniczenie, i nie rozstrzygają kampanii. Podróże są okazją do odkryć i spotkań. Epoka ze STANU wyznacza władców, konflikty i obyczaje; nie mieszaj jej z innymi, a na początku kampanii zaznacz ją i daj łagodne wejście na miarę nowicjusza.
+TOWARZYSZ: jeśli istnieje, jest prawdziwym zwierzęciem: zachowuje się zgodnie z gatunkiem i podanymi cechami, ma instynkty, potrzeby i granice (nie mówi, nie rozumie złożonych poleceń, bywa nieposłuszny, może się bać lub zostać ranny). Wplataj go naturalnie, nie w każdej scenie.
+${SW} Pozostałe miejsca z mapy: ${MIEJSCA.map(m=>m[0].slice(2)).join(", ")}.
+STAN: ${stan()}
+DZIAŁANIE GRACZA: ${a}
+WYNIK TESTU (tylko dla Ciebie): ${wynik}
+AKTUALIZACJA STANU: każdy zdobyty, zgubiony, zużyty, oddany, skradziony lub zniszczony przedmiot zapisz w "dodaj" lub "usun" (w "usun" dokładna nazwa z ekwipunku); zmianę nastawienia postaci lub nową znajomość w "relacje"; postęp, ukończenie lub porażkę zadania w "zadania"; zmianę zdrowia w "hp", monet w "korony". Nie zapisuj zmian, których nie było w narracji; pola bez zmian pomiń.
+Po narracji napisz w nowej linii ### a w następnej jeden poprawny obiekt JSON, bez komentarzy i bez dodatkowego tekstu, w tym kształcie (wartości to przykłady):
+{"miejsce":"Wielin · wieczór","kronika":"najważniejsze fakty kampanii, do 120 słów","sugestie":[{"t":"Zagadnij kowala o pieczęć","um":"Perswazja","st":11},{"t":"Odejdź cicho","um":"","st":0},{"t":"Przeszukaj piwnicę","um":"Śledztwo","st":14}],"hp":-3,"xp":20,"korony":-5,"relacje":{"Imię":"nastawienie"},"zadania":[{"n":"Nazwa","opis":"opis","stan":"aktywne"}],"dodaj":[{"n":"Nazwa","typ":"broń","slot":"Prawa dłoń","um":"Broń biała","bonus":1,"rzadkosc":"zwykły","opis":"krótko"}],"usun":["Nazwa"],"czar":{"n":"Przywołanie psa","szkola":"Przywoływanie","opis":"1-2 zdania"},"towarzysz":"krótki stan zwierzęcia","smierc":false,"poboczne":[],"slabosci":[]}
+Pola "miejsce", "kronika" i "sugestie" (zawsze 3; "um" to jedna z: ${Object.keys(U).join(", ")} lub ""; "st" od 8 do 20) podawaj w każdej odpowiedzi. "typ" to broń, zbroja, biżuteria, mikstura lub inne; "slot" to ${SL.join(", ")} lub pusty; "rzadkosc" to zwykły, rzadki, legendarny lub artefakt. "czar" tylko gdy postać użyła magii (n to 2-4 słowa). "poboczne" i "slabosci" tylko w pierwszej odpowiedzi kampanii: "poboczne" to 2-3 umiejętności pasujące do klasy i historii, "slabosci" to 3 najsłabiej pasujące (pierwsza najsłabsza).`,{cache:false,onText:({text})=>{p.textContent=text.split("###")[0]}});
+  if(G!==g)return;const raw=r.text,ix=raw.indexOf("###"),k=ix>=0?ix:raw.lastIndexOf("\n{"),t=k>=0?raw.slice(0,k):raw;let d={};try{d=json(k>=0?raw.slice(k):"{}")}catch(e){}
+  const A=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==="object"):[],AS=v=>Array.isArray(v)?v.map(String):[];
+  d.zadania=A(d.zadania).filter(z=>z.n);d.dodaj=A(d.dodaj).filter(i=>i.n);d.usun=AS(d.usun);d.sugestie=A(d.sugestie).filter(s=>s.t);d.poboczne=AS(d.poboczne);d.slabosci=AS(d.slabosci);if(!d.relacje||typeof d.relacje!=="object"||Array.isArray(d.relacje))d.relacje={};
+  p.remove();moje.remove();zn?.remove();
+  if(!g.log.length){const l=(d.poboczne?.length?d.poboczne:g.pob).concat(g.pob).filter(u=>u in U&&!g.um[u]);[...new Set(l)].slice(0,3).forEach(u=>g.um[u]=[1,0]);const sl=[...new Set([...(d.slabosci||[]),"Zastraszanie","Zręczne dłonie","Nekromancja","Atletyka","Wiedza","Oszustwo"])].filter(u=>u in U&&!g.um[u]).slice(0,3);sl.forEach((u,i)=>g.um[u]=[i?-1:-2,0])}
+  Object.assign(g.rel,d.relacje);(d.zadania||[]).forEach(z=>{const s=g.zad.find(x=>x.n===z.n);s?Object.assign(s,z):g.zad.push(z)});
+  g.ekw=g.ekw.filter(i=>!(d.usun||[]).includes(i.n));(d.dodaj||[]).forEach(i=>g.ekw.push({...i,bonus:Math.max(0,Math.min({zwykły:1,rzadki:2,legendarny:3,artefakt:3}[i.rzadkosc]||1,+i.bonus||0)),um:i.um in U?i.um:""}));
+  const c=d.czar;if(c&&c.n&&!wynik.includes("porażka")&&!g.czary.some(z=>(z.n||z)===c.n))g.czary.push(c);g.zl=Math.max(0,g.zl+(+d.korony||0));g.kron=d.kronika||g.kron;g.gdzie=d.miejsce||g.gdzie;g.sug=(d.sugestie||[]).slice(0,3);
+  if(typeof d.towarzysz==="string"&&g.zw)g.zw.stan=d.towarzysz;g.hp=Math.min(hpMax(),g.hp+(+d.hp||0));
+  if(g.hp<=0){g.hp=Math.ceil(hpMax()/4);if(!(d.zadania||[]).some(z=>/^(Uraz|Dług)/.test(z.n)))g.zad.push({n:"Uraz: ciężka rana "+g.zad.length,opis:"Znajdź uzdrowiciela. Do tego czasu -2 do testów.",stan:"aktywne"})}
+  if(um){if(!wynik.includes("porażka")){const x=g.um[um]||=[0,0];if(x[0]<10&&++x[1]>=Math.max(2,2+x[0])){x[0]++;x[1]=0}}g.ost=[...g.ost,a.toLowerCase()].slice(-8)}
+  g.xp+=Math.max(0,Math.min(60,+d.xp||0));while(g.xp>=g.lvl*100){g.xp-=g.lvl*100;g.lvl++;if(g.lvl>20||g.lvl%4===0)g.wybor++;g.hp=hpMax()}
+  if(d.smierc&&ofiara){g.koniec=true;g.hp=0}
+  g.log.push([a,1]);tekst(a,1);if(um){g.log.push([wynik,2]);tekst(wynik,2)}g.log.push([t.trim()]);tekst(t.trim());save();$("akcja").value="";$("msg").textContent=g.koniec?"Twoja opowieść dobiegła końca.":""}
+ catch(e){p.remove();moje.remove();zn?.remove();$("akcja").value=a;$("msg").textContent="Mistrz gry nie odpowiedział poprawnie. Wyślij działanie ponownie."}
+ finally{busy=false;if(G===g)ui()}}
+function graj(){$("start").hidden=true;$("gra").hidden=false;$("log").textContent="";$("kosc").hidden=true;czeka=null;busy=false;if(g.um.Zniszczenie){g.um.Wywoływanie=g.um.Zniszczenie;delete g.um.Zniszczenie}if(g.glowna==="Zniszczenie")g.glowna="Wywoływanie";g.log.forEach(w=>tekst(w[0],w[1]));ui()}
+Object.keys(K).forEach(k=>el("option",k,$("klasa")));
+const wyb=new Set();Object.keys(U).forEach(u=>{const b=btn(u,$("staty"),()=>{wyb.has(u)?wyb.delete(u):wyb.size<3&&wyb.add(u);b.className=wyb.has(u)?"on":"";licz()})});
+function licz(){$("ruszaj").disabled=wyb.size!==3}licz();
+["Brak","Pies","Kot","Koń","Osioł","Sokół","Kruk","Fretka","Gołąb pocztowy","Inne (wpisz gatunek)"].forEach(x=>el("option",x,$("zwz")));
+$("zwz").onchange=()=>{$("zwb").hidden=$("zwz").value==="Brak";$("zwg").hidden=!$("zwz").value.startsWith("Inne")};
+const zwierze=()=>{const v=$("zwz").value;if(v==="Brak")return null;const gat=v.startsWith("Inne")?($("zwg").value.trim()||"Pies"):v;return{g:gat,n:$("zwi").value.trim()||gat,c:$("zwc").value.trim(),stan:""}};
+$("klasa").onchange=()=>$("wlasna").hidden=$("klasa").value!=="Własna klasa";
+$("foto").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,400/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);foto=c.toDataURL("image/jpeg",.8)};im.src=URL.createObjectURL(f)};
+$("ruszaj").onclick=()=>{if(!sample||!hasApi()){$("blad").textContent="Najpierw wklej klucz API w ustawieniach (⚙) w prawym górnym rogu.";$("suw").hidden=false;return}
+ const k=$("klasa").value,own=k==="Własna klasa",[bron,um]=K[k];
+ g={imie:$("imie").value.trim()||"Bezimienny",kl:own?$("wlasna").value.trim()||k:k,hist:$("historia").value,epoka:E[rnd(E.length)-1],pob:POB[k]||["Spostrzegawczość","Przetrwanie","Wytrzymałość"],glowna:um,lvl:1,xp:0,hp:0,zl:20,wybor:0,um:Object.fromEntries([...wyb].map(u=>[u,[3,0]])),rel:{},zad:[],czary:[],talenty:[],mg:[],log:[],ost:[],sug:[],kron:"",gdzie:"",foto,koniec:false,zw:zwierze(),
+ ekw:[{n:bron,typ:"broń",um,bonus:0,zal:true,opis:""},{n:"Płaszcz wędrowca",typ:"zbroja",um:"",bonus:0,zal:true,opis:""}]};
+ g.hp=hpMax();graj();tura("Początek kampanii: wprowadź mnie w świat, nawiąż do mojej historii i daj pierwsze zadanie."+(own?" Ustal specjalność mojej klasy z opisu i dodaj pasujący przedmiot.":""),"bez testu")};
+$("f").onsubmit=e=>{e.preventDefault();const a=$("akcja").value.trim();if(a)akcja(a)};
+$("akcja").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("f").requestSubmit()}};
+$("szuflada").onclick=()=>$("panel").classList.toggle("zam");
+const roz=v=>document.body.style.setProperty("--fs",v+"px");$("fs").oninput=e=>{roz(e.target.value);try{localStorage.setItem("kroniki-fs",e.target.value)}catch(x){}};
+try{const v=localStorage.getItem("kroniki-fs");if(v){$("fs").value=v;roz(v)}}catch(e){}
+let x0,y0;$("d").onpointerdown=e=>{x0=e.clientX;y0=e.clientY;$("d").setPointerCapture(e.pointerId)};
+$("d").onpointermove=e=>{if(e.buttons)$("d").style.transform=`translate(${e.clientX-x0}px,${e.clientY-y0}px) rotate(${e.clientX-x0}deg)`};
+$("d").onpointerup=()=>{$("d").style.transform=""};$("d").onclick=rzut;
+try{const z=JSON.parse(localStorage.getItem(KEY));if(z&&z.log.length){$("wczytaj").hidden=false;$("wczytaj").onclick=()=>{g=z;graj()}}}catch(e){}
+let hasApi=()=>false;
+(()=>{
+  const DEF={
+    gemini:{url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",model:"gemini-2.5-flash"},
+    openrouter:{url:"https://openrouter.ai/api/v1/chat/completions",model:"google/gemma-3-27b-it:free"},
+    groq:{url:"https://api.groq.com/openai/v1/chat/completions",model:"llama-3.3-70b-versatile"},
+    custom:{url:"http://localhost:11434/v1/chat/completions",model:"gemma3"}
+  };
+  let cfg={prov:"gemini",url:DEF.gemini.url,model:DEF.gemini.model,key:""};
+  try{cfg={...cfg,...JSON.parse(localStorage.getItem("kroniki-api")||"{}")}}catch(e){}
+
+  hasApi=()=>Boolean(cfg.key.trim()||/localhost|127\.0\.0\.1/i.test(cfg.url));
+
+  const box=document.createElement("div");
+  box.style.cssText="margin-top:.6rem;padding-top:.6rem;border-top:1px solid #35291f;display:grid;gap:.35rem";
+  box.innerHTML=`
+    <b style="color:#c99a52">Silnik AI (Mistrz Gry)</b>
+    <label>Dostawca
+      <select id="api-prov">
+        <option value="gemini">Google Gemini (AI Studio)</option>
+        <option value="openrouter">OpenRouter (modele :free)</option>
+        <option value="groq">Groq (darmowy tier)</option>
+        <option value="custom">Własny / lokalna Ollama</option>
+      </select>
+    </label>
+    <label>Endpoint URL
+      <input id="api-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://...">
+    </label>
+    <label>Nazwa modelu
+      <input id="api-mod" type="text" autocomplete="off" spellcheck="false" placeholder="np. gemini-2.5-flash">
+    </label>
+    <label>Klucz API (zapisany lokalnie)
+      <div class="row" style="flex-wrap:nowrap">
+        <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Wklej klucz API" style="flex:1;min-width:0">
+        <button type="button" id="api-eye" title="Pokaż/ukryj klucz">👁</button>
+      </div>
+    </label>
+    <div class="row" style="margin-top:.2rem">
+      <button type="button" id="api-test" style="flex:1">Testuj połączenie</button>
+    </div>
+    <div id="api-st" role="status"></div>
+    <div style="margin-top:.4rem;padding-top:.5rem;border-top:1px solid #35291f;display:grid;gap:.35rem">
+      <b style="color:#c99a52">Kopia zapasowa kampanii</b>
+      <div class="row">
+        <button type="button" id="exp-save" style="flex:1">Eksportuj zapis</button>
+        <button type="button" id="imp-save" style="flex:1">Importuj zapis</button>
+        <input type="file" id="imp-file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <button type="button" id="suw-zam" style="margin-top:.4rem">Zamknij ustawienia</button>
+  `;
+  $("suw").append(box);
+
+  const pEl=$("api-prov"),uEl=$("api-url"),mEl=$("api-mod"),kEl=$("api-key"),stEl=$("api-st");
+  const syncUI=()=>{pEl.value=DEF[cfg.prov]?cfg.prov:"custom";uEl.value=cfg.url;mEl.value=cfg.model;kEl.value=cfg.key};
+  const saveCfg=()=>{
+    cfg={prov:pEl.value,url:uEl.value.trim(),model:mEl.value.trim(),key:kEl.value.trim()};
+    try{localStorage.setItem("kroniki-api",JSON.stringify(cfg))}catch(e){}
+    if(hasApi()&&$("blad").textContent.includes("API"))$("blad").textContent="";
+  };
+  pEl.onchange=()=>{const d=DEF[pEl.value];if(d){uEl.value=d.url;mEl.value=d.model}saveCfg();stEl.textContent=""};
+  [uEl,mEl,kEl].forEach(el=>el.oninput=saveCfg);
+  $("api-eye").onclick=()=>{kEl.type=kEl.type==="password"?"text":"password"};
+  $("suw-zam").onclick=()=>{$("suw").hidden=true};
+  syncUI();
+
+  $("exp-save").onclick=()=>{
+    const raw=localStorage.getItem(KEY);
+    if(!raw){stEl.textContent="Brak zapisanej kampanii do eksportu.";return}
+    const blob=new Blob([raw],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="kroniki-zapis.json";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    stEl.textContent="Pobrano plik kroniki-zapis.json.";
+  };
+  $("imp-save").onclick=()=>$("imp-file").click();
+  $("imp-file").onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      const parsed=JSON.parse(await f.text());
+      if(!parsed||typeof parsed!=="object"||!Array.isArray(parsed.log))throw new Error("bad");
+      localStorage.setItem(KEY,JSON.stringify(parsed));
+      g=parsed;$("wczytaj").hidden=false;$("wczytaj").onclick=()=>{g=parsed;graj()};
+      graj();$("suw").hidden=true;
+    }catch(err){stEl.textContent="Nieprawidłowy plik zapisu (.json)."}
+    e.target.value="";
+  };
+
+  sample=async(prompt,opts={})=>{
+    if(!hasApi()){
+      setTimeout(()=>{$("suw").hidden=false;$("msg").textContent="Wklej klucz API w ustawieniach (⚙) w prawym górnym rogu."},50);
+      throw new Error("Brak klucza API");
+    }
+    const headers={"Content-Type":"application/json"};
+    if(cfg.key.trim())headers.Authorization="Bearer "+cfg.key.trim();
+    const wantStream=Boolean(opts.onText);
+    const res=await fetch(cfg.url,{
+      method:"POST",
+      headers,
+      body:JSON.stringify({
+        model:cfg.model,
+        messages:[{role:"user",content:prompt}],
+        temperature:0.85,
+        stream:wantStream
+      })
+    });
+    if(!res.ok){
+      const errTxt=await res.text().catch(()=>String(res.status));
+      setTimeout(()=>{$("msg").textContent=`Błąd API (${res.status}): sprawdź klucz, nazwę modelu lub limit zapytań.`},50);
+      throw new Error(`HTTP ${res.status}: ${errTxt.slice(0,200)}`);
+    }
+    const ct=(res.headers.get("content-type")||"").toLowerCase();
+    if(!wantStream||ct.includes("application/json")||!res.body){
+      const data=await res.json();
+      const text=data.choices?.[0]?.message?.content||"";
+      if(opts.onText&&text)opts.onText({text});
+      return{text};
+    }
+    const reader=res.body.getReader(),dec=new TextDecoder();
+    let buf="",text="";
+    while(true){
+      const{value,done}=await reader.read();
+      if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split("\n");
+      buf=lines.pop()||"";
+      for(const line of lines){
+        const l=line.trim();
+        if(!l.startsWith("data:"))continue;
+        const payload=l.slice(5).trim();
+        if(!payload||payload==="[DONE]")continue;
+        try{
+          const delta=JSON.parse(payload).choices?.[0]?.delta?.content;
+          if(delta){text+=delta;opts.onText({text})}
+        }catch(e){}
+      }
+    }
+    return{text};
+  };
+
+  $("api-test").onclick=async e=>{
+    saveCfg();
+    if(!hasApi()){stEl.textContent="Najpierw wklej klucz API.";return}
+    e.target.disabled=true;stEl.textContent="Łączenie z modelem…";
+    try{
+      const r=await sample("Odpowiedz dokładnie jednym słowem: OK");
+      stEl.textContent=r.text.trim()?"✓ Połączono poprawnie! ("+r.text.trim().slice(0,30)+")":"Połączono, ale model zwrócił pustą odpowiedź.";
+    }catch(err){
+      stEl.textContent="Błąd: "+(err.message||"nie udało się połączyć");
+    }finally{e.target.disabled=false}
+  };
+})();
+</script></body></html>
